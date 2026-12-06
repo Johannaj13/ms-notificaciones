@@ -36,7 +36,7 @@ public class Notificacion {
     @Column(nullable = false)
     private Boolean leido = false;
 
-    /** true si el correo salio bien; false si fallo o no aplicaba (tipo SISTEMA). */
+    /** true si tambien salio por correo; false si solo quedo en el sistema (fallo el envio o no hay email). */
     @Column(name = "correo_enviado")
     private Boolean correoEnviado;
 

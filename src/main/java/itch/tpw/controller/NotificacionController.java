@@ -39,7 +39,6 @@ public class NotificacionController {
             @PathVariable Long usuarioId,
             @AuthenticationPrincipal UsuarioAutenticado yo,
             HttpServletRequest req) {
-        /* TEMPORAL: desactivado para pruebas sin token
         if (yo == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "timestamp", LocalDateTime.now(ZoneId.of("America/Mexico_City")).withNano(0).toString(),
@@ -60,7 +59,6 @@ public class NotificacionController {
                     "detalles", List.of()
             ));
         }
-        */
         List<Notificacion> lista = notificacionService.obtenerNotificacionesPorUsuario(usuarioId);
         return ResponseEntity.ok(lista);
     }
@@ -70,7 +68,6 @@ public class NotificacionController {
             @PathVariable Long id,
             @AuthenticationPrincipal UsuarioAutenticado yo,
             HttpServletRequest req) {
-        /* TEMPORAL: desactivado para pruebas sin token
         if (yo == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                     "timestamp", LocalDateTime.now(ZoneId.of("America/Mexico_City")).withNano(0).toString(),
@@ -81,10 +78,8 @@ public class NotificacionController {
                     "detalles", List.of()
             ));
         }
-        */
         try {
             Notificacion existente = notificacionService.obtenerNotificacionPorId(id);
-            /* TEMPORAL: desactivado para pruebas sin token
             if (!yo.esDuenoOAdmin(existente.getUsuarioId())) {
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of(
                         "timestamp", LocalDateTime.now(ZoneId.of("America/Mexico_City")).withNano(0).toString(),
@@ -95,7 +90,6 @@ public class NotificacionController {
                         "detalles", List.of()
                 ));
             }
-            */
             Notificacion actualizada = notificacionService.marcarComoLeida(id);
             return ResponseEntity.ok(actualizada);
         } catch (RuntimeException e) {

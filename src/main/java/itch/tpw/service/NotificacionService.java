@@ -101,16 +101,18 @@ public class NotificacionService {
                     "Faltan titulo y mensaje (solo son automaticos en notificaciones de INSCRIPCION).");
         }
 
-        boolean debeEnviarCorreo = !"SISTEMA".equalsIgnoreCase(notificacion.getTipoNotificacion());
+        // Todas las notificaciones (EMAIL, INSCRIPCION y SISTEMA) se guardan para verse en el sistema
+        // Y ADEMAS se mandan por correo. Antes SISTEMA no mandaba correo y por eso los codigos de
+        // verificacion solo se veian dentro de la pagina, donde el usuario sin verificar no puede entrar.
+        // correoEnviado le dice al front si el aviso tambien salio por correo (true) o solo esta en el sistema (false).
         notificacion.setCorreoEnviado(false);
 
-        if (debeEnviarCorreo) {
-            if (correoDestino != null && !correoDestino.isBlank()) {
-                notificacion.setCorreoEnviado(
-                        emailService.enviarCorreo(correoDestino, notificacion.getTitulo(), notificacion.getMensaje()));
-            } else {
-                System.err.println("Aviso: No se pudo enviar correo porque no se resolvió el email para ID: " + notificacion.getUsuarioId());
-            }
+        if (correoDestino != null && !correoDestino.isBlank()) {
+            notificacion.setCorreoEnviado(
+                    emailService.enviarCorreo(correoDestino, notificacion.getTitulo(), notificacion.getMensaje()));
+        } else {
+            System.err.println(">>> Aviso: no se mando correo porque no se encontro el email del usuario ID "
+                    + notificacion.getUsuarioId() + " (manda emailDestino en la peticion o revisa ms-usuarios).");
         }
 
         return notificacionRepository.save(notificacion);

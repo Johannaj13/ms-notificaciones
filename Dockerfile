@@ -9,4 +9,5 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 EXPOSE 9093
+ENV JAVA_TOOL_OPTIONS="-XX:TieredStopAtLevel=1"
 ENTRYPOINT ["java", "-jar", "app.jar"]

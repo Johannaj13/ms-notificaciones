@@ -59,14 +59,12 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/error").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
 
-                // Reglas para produccion (descomentar al volver a activar el token):
-                // .requestMatchers(HttpMethod.POST, "/api/v1/notificaciones", "/api/notificaciones").permitAll()
-                // .requestMatchers(HttpMethod.GET, "/api/v1/notificaciones/usuario/*", "/api/notificaciones/usuario/*").authenticated()
-                // .requestMatchers(HttpMethod.PATCH, "/api/v1/notificaciones/*/leer", "/api/notificaciones/*/leer").authenticated()
+                // Reglas por rol (seguridad activa)
+                .requestMatchers(HttpMethod.POST, "/api/v1/notificaciones", "/api/notificaciones").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/notificaciones/usuario/*", "/api/notificaciones/usuario/*").authenticated()
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/notificaciones/*/leer", "/api/notificaciones/*/leer").authenticated()
 
-                // TEMPORAL para pruebas locales sin token:
-                .anyRequest().permitAll())
-                // .anyRequest().authenticated())
+                .anyRequest().authenticated())
             .addFilterBefore(new JwtAuthFilter(jwtService, validarSesion ? authClient : null),
                     UsernamePasswordAuthenticationFilter.class);
 

@@ -71,7 +71,9 @@ public class NotificacionService {
             System.err.println(">>> Aviso: El usuario ID " + notificacion.getUsuarioId() + " está INACTIVO en ms-usuarios.");
         }
 
-        if ("INSCRIPCION".equalsIgnoreCase(notificacion.getTipoNotificacion()) || notificacion.getEventoId() != null) {
+        // Solo las de tipo INSCRIPCION llevan el texto automatico. Antes bastaba con traer eventoId,
+        // y los avisos de cancelar/reprogramar (tipo EMAIL + eventoId) llegaban como "Confirmacion de Inscripcion".
+        if ("INSCRIPCION".equalsIgnoreCase(notificacion.getTipoNotificacion())) {
             String nombreEvento = "Evento ITCH";
 
             if (notificacion.getEventoId() != null) {

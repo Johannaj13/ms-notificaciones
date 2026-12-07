@@ -23,16 +23,19 @@ public class NotificacionService {
     private final EmailService emailService;
     private final UsuarioClient usuarioClient;
     private final EventoClient eventoClient;
+    private final CorreoEnSegundoPlano correoEnSegundoPlano;
 
     public NotificacionService(
             NotificacionRepository notificacionRepository,
             EmailService emailService,
             UsuarioClient usuarioClient,
-            EventoClient eventoClient) {
+            EventoClient eventoClient,
+            CorreoEnSegundoPlano correoEnSegundoPlano) {
         this.notificacionRepository = notificacionRepository;
         this.emailService = emailService;
         this.usuarioClient = usuarioClient;
         this.eventoClient = eventoClient;
+        this.correoEnSegundoPlano = correoEnSegundoPlano;
     }
 
     public Notificacion crearNotificacion(Notificacion notificacion, String token) {
@@ -109,14 +112,26 @@ public class NotificacionService {
         // correoEnviado le dice al front si el aviso tambien salio por correo (true) o solo esta en el sistema (false).
         notificacion.setCorreoEnviado(false);
 
-        if (correoDestino != null && !correoDestino.isBlank()) {
-            notificacion.setCorreoEnviado(
-                    emailService.enviarCorreo(correoDestino, notificacion.getTitulo(), notificacion.getMensaje()));
-        } else {
+        if (correoDestino == null || correoDestino.isBlank()) {
             System.err.println(">>> Aviso: no se mando correo porque no se encontro el email del usuario ID "
                     + notificacion.getUsuarioId() + " (manda emailDestino en la peticion o revisa ms-usuarios).");
+            return notificacionRepository.save(notificacion);
         }
 
+        // Avisos de un evento (cancelar, reprogramar, inscripcion): se guardan y se responde AL INSTANTE;
+        // el correo sale en segundo plano. Antes Gmail tardaba varios segundos por persona, ms-eventos se
+        // cansaba de esperar y el front decia "No se pudo avisar a los inscritos" aunque si llegaba.
+        // correoEnviado queda en false y se cambia a true cuando el correo sale.
+        // Los demas (codigos, seguridad, bienvenida) siguen esperando el correo, porque quien los pide
+        // puede revisar correoEnviado en la respuesta.
+        if (notificacion.getEventoId() != null) {
+            Notificacion guardada = notificacionRepository.save(notificacion);
+            correoEnSegundoPlano.enviar(guardada.getId(), correoDestino, guardada.getTitulo(), guardada.getMensaje());
+            return guardada;
+        }
+
+        notificacion.setCorreoEnviado(
+                emailService.enviarCorreo(correoDestino, notificacion.getTitulo(), notificacion.getMensaje()));
         return notificacionRepository.save(notificacion);
     }
 
